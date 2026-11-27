@@ -1,4 +1,4 @@
-﻿Imports MySqlConnector
+﻿Imports MySql.Data.MySqlClient
 Imports System.Data
 Imports System.Drawing
 Imports System.Windows.Forms
@@ -48,12 +48,13 @@ Public Class frmWorkOrder
     Public Sub New(Optional woId As Integer = 0)
         _woId = woId
         InitializeComponent()
+        BuildWorkOrderUI()
     End Sub
 
     '========================================================
     ' 画面生成（デザイナ無し：全部ここで作る）
     '========================================================
-    Private Sub InitializeComponent()
+    Private Sub BuildWorkOrderUI()
         Me.Text = "Work Order"
         Me.StartPosition = FormStartPosition.CenterScreen
         Me.Size = New Size(1180, 760)
@@ -91,11 +92,11 @@ Public Class frmWorkOrder
 
         ' wo_id / wo_no / wo_date
         header.Controls.Add(MkLabel("WO ID", fLbl), 0, 0)
-        txtWoId = MkText(readOnly:=True)
+        txtWoId = MkText(isReadOnly:=True)
         header.Controls.Add(txtWoId, 1, 0)
 
         header.Controls.Add(MkLabel("WO No", fLbl), 2, 0)
-        txtWoNo = MkText(readOnly:=True)
+        txtWoNo = MkText(isReadOnly:=True)
         header.Controls.Add(txtWoNo, 3, 0)
 
         header.Controls.Add(MkLabel("WO Date", fLbl), 4, 0)
@@ -108,11 +109,11 @@ Public Class frmWorkOrder
 
         ' assembly item
         header.Controls.Add(MkLabel("Assembly Code", fLbl), 0, 1)
-        txtAssemblyItemCode = MkText(readOnly:=True)
+        txtAssemblyItemCode = MkText(isReadOnly:=True)
         header.Controls.Add(txtAssemblyItemCode, 1, 1)
 
         header.Controls.Add(MkLabel("Assembly Name", fLbl), 2, 1)
-        txtAssemblyItemName = MkText(readOnly:=True)
+        txtAssemblyItemName = MkText(isReadOnly:=True)
         header.SetColumnSpan(txtAssemblyItemName, 3)
         header.Controls.Add(txtAssemblyItemName, 3, 1)
 
@@ -123,11 +124,11 @@ Public Class frmWorkOrder
 
         ' BOM
         header.Controls.Add(MkLabel("BOM ID", fLbl), 0, 2)
-        txtBomId = MkText(readOnly:=True)
+        txtBomId = MkText(isReadOnly:=True)
         header.Controls.Add(txtBomId, 1, 2)
 
         header.Controls.Add(MkLabel("BOM", fLbl), 2, 2)
-        txtBomDisplay = MkText(readOnly:=True)
+        txtBomDisplay = MkText(isReadOnly:=True)
         header.SetColumnSpan(txtBomDisplay, 3)
         header.Controls.Add(txtBomDisplay, 3, 2)
 
@@ -215,11 +216,11 @@ Public Class frmWorkOrder
         }
     End Function
 
-    Private Function MkText(Optional ReadOnly As Boolean = False) As TextBox
+    Private Function MkText(Optional isReadOnly As Boolean = False) As TextBox
         Return New TextBox() With {
-            .Dock = DockStyle.Fill,
-            .ReadOnly = readOnly
-        }
+        .Dock = DockStyle.Fill,
+        .ReadOnly = isReadOnly
+    }
     End Function
 
     '========================================================

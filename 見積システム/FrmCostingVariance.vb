@@ -7,7 +7,6 @@ Imports System.Data
 Imports System.Drawing
 Imports System.Windows.Forms
 Imports MySql.Data.MySqlClient
-Imports MySqlConnector
 
 Public Class FrmCostingVariance
     Inherits Form
@@ -459,10 +458,10 @@ ORDER BY jl.account_code;
     End Function
 
     Private Sub FormatMoneyColumns(grid As DataGridView, colNames As IEnumerable(Of String))
-        For Each Name In colNames
-            If grid.Columns.Contains(Name) Then
-                grid.Columns(Name).DefaultCellStyle.Format = "N2"
-                grid.Columns(Name).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
+        For Each columnName As String In colNames
+            If grid.Columns.Contains(columnName) Then
+                grid.Columns(columnName).DefaultCellStyle.Format = "N2"
+                grid.Columns(columnName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
             End If
         Next
 
