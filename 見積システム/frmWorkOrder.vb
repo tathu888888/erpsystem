@@ -10,7 +10,7 @@ Public Class frmWorkOrder
     ' DB設定/フィールド
     '========================================================
     Private ReadOnly _connStr As String =
-        "Server=localhost;Database=sunstar;Uid=root;Pwd=****;Charset=utf8mb4;Allow User Variables=True;"
+        "Server=localhost;Database=sunstar;Uid=root;Pwd=03290329;Charset=utf8mb4;Allow User Variables=True;"
 
     Private _woId As Integer = 0
     Private _assemblyItemId As Integer = 0
@@ -41,6 +41,8 @@ Public Class frmWorkOrder
     Private btnSaveHeader As Button
     Private btnExplodeBom As Button
     Private btnReloadLines As Button
+
+
 
     '========================================================
     ' コンストラクタ
@@ -202,6 +204,9 @@ Public Class frmWorkOrder
         Dim btnClose As New Button() With {.Text = "閉じる", .Width = 120, .Height = 40}
         AddHandler btnClose.Click, Sub() Me.Close()
         footer.Controls.Add(btnClose)
+
+        footer.Controls.Add(btnReloadLines)
+        AddPartialCompletionTestButton(footer)
 
         ' Loadイベント（デザイナ無しなので自前で登録）
         AddHandler Me.Load, AddressOf frmWorkOrder_Load
@@ -689,5 +694,7 @@ Public Class frmWorkOrder
             MessageBox.Show(ex.Message, "エラー(BOM展開)", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
+
+
 
 End Class

@@ -8,7 +8,7 @@ Imports System.Reflection
 Public Class Customerlist
 
     Private ReadOnly connectionString As String =
-        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=1234;SslMode=Disabled;"
+        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=03290329;SslMode=Disabled;"
 
     ' ===== 追加UI（Designerに無いものだけ）=====
     Private titleLabel As Label

@@ -4,7 +4,7 @@ Imports System.Data
 Public Module Db
     ' ★ここを自分の接続情報に置換
     Private ReadOnly _connStr As String =
-        "Server=localhost;Port=3306;Database=sunstar;Uid=root;Pwd=your_password;Charset=utf8mb4;"
+        "Server=localhost;Port=3306;Database=sunstar;Uid=root;Pwd=03290329;Charset=utf8mb4;"
 
     Public Function GetDataTable(sql As String, params As List(Of MySqlParameter)) As DataTable
         Dim dt As New DataTable()

@@ -102,8 +102,12 @@ Public Class frmWorkOrderList
         dgv.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "qty_to_produce", .HeaderText = "Qty", .DataPropertyName = "qty_to_produce", .Width = 90, .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleRight}})
         dgv.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "status", .HeaderText = "Status", .DataPropertyName = "status", .Width = 140})
         dgv.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "start_date", .HeaderText = "Start", .DataPropertyName = "start_date", .Width = 110})
-        dgv.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "due_date", .HeaderText = "Due", .DataPropertyName = "due_date", .Width = 110})
-        dgv.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "posted", .HeaderText = "Posted", .DataPropertyName = "posted", .Width = 80})
+        dgv.Columns.Add(New DataGridViewTextBoxColumn With {
+    .Name = "qty_completed",
+    .HeaderText = "Completed Qty",
+    .DataPropertyName = "qty_completed",
+    .Width = 110
+})
         dgv.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "created_at", .HeaderText = "Created", .DataPropertyName = "created_at", .Width = 160})
 
         AddHandler dgv.CellDoubleClick, AddressOf dgv_CellDoubleClick
@@ -132,27 +136,27 @@ Public Class frmWorkOrderList
     Private Sub LoadList()
         Dim sql As String =
 "SELECT
-    w.work_order_id,
-    w.work_order_no,
+    w.wo_id AS work_order_id,
+    w.wo_no AS work_order_no,
     i.item_name,
-    w.qty_to_produce,
+    w.qty_planned AS qty_to_produce,
+    w.qty_completed,
     w.status,
-    DATE_FORMAT(w.start_date, '%Y-%m-%d') AS start_date,
-    DATE_FORMAT(w.due_date, '%Y-%m-%d') AS due_date,
-    CASE WHEN IFNULL(w.posted, 0) = 1 THEN 'YES' ELSE 'NO' END AS posted,
+    DATE_FORMAT(w.wo_date, '%Y-%m-%d') AS start_date,
     DATE_FORMAT(w.created_at, '%Y-%m-%d %H:%i') AS created_at
 FROM work_order_header w
-JOIN item_master i ON i.item_id = w.assembly_item_id
+JOIN item_master i
+    ON i.item_id = w.assembly_item_id
 WHERE 1=1
-  AND (@p_from IS NULL OR w.start_date >= @p_from)
-  AND (@p_to   IS NULL OR w.start_date <= @p_to)
+  AND (@p_from IS NULL OR w.wo_date >= @p_from)
+  AND (@p_to IS NULL OR w.wo_date <= @p_to)
   AND (@p_status IS NULL OR w.status = @p_status)
   AND (
-       @p_kw IS NULL
-       OR w.work_order_no LIKE CONCAT('%', @p_kw, '%')
-       OR i.item_name     LIKE CONCAT('%', @p_kw, '%')
-      )
-ORDER BY w.work_order_id DESC;"
+      @p_kw IS NULL
+      OR w.wo_no LIKE CONCAT('%', @p_kw, '%')
+      OR i.item_name LIKE CONCAT('%', @p_kw, '%')
+  )
+ORDER BY w.wo_id DESC;"
 
         Dim p As New List(Of MySqlParameter)
 
@@ -243,17 +247,27 @@ ORDER BY w.work_order_id DESC;"
         End If
     End Sub
 
-    Private Sub dgv_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs)
+    Private Sub dgv_CellDoubleClick(
+    sender As Object,
+    e As DataGridViewCellEventArgs)
+
         If e.RowIndex < 0 Then Return
-        Dim idObj = dgv.Rows(e.RowIndex).Cells("work_order_id").Value
-        If idObj Is Nothing OrElse idObj Is DBNull.Value Then Return
 
-        Dim workOrderId As Long = CLng(idObj)
+        Dim idObj = dgv.Rows(e.RowIndex).
+        Cells("work_order_id").Value
 
-        ' ★ここはあなたの編集画面に接続
-        ' 例：Dim f As New frmWorkOrderEntry(workOrderId) : f.ShowDialog() : LoadList()
+        If idObj Is Nothing OrElse
+       idObj Is DBNull.Value Then Return
 
-        MessageBox.Show($"Open WorkOrder ID={workOrderId} : ここに frmWorkOrderEntry を接続してください。", "Open", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        Dim workOrderId As Integer =
+        Convert.ToInt32(idObj)
+
+        Using f As New frmWorkOrder(workOrderId)
+            f.ShowDialog()
+        End Using
+
+        LoadList()
+
     End Sub
 
 End Class

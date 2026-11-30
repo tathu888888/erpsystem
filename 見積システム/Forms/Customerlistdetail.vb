@@ -13,7 +13,7 @@ Public Class Customerlistdetail
     ' DB接続
     ' =========================
     Private ReadOnly connectionString As String =
-        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=1234;SslMode=Disabled;"
+        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=03290329;SslMode=Disabled;"
 
     ' =========================
     ' Controls

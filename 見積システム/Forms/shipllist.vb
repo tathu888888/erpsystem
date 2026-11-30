@@ -11,7 +11,7 @@ Public Class shipllist
     ' DB接続
     ' =========================
     Private ReadOnly connectionString As String =
-        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=1234;SslMode=Disabled;"
+        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=03290329;SslMode=Disabled;"
 
     ' =========================
     ' ページング
@@ -781,6 +781,9 @@ Public Class shipllist
                 End Using
             End If
 
+
+
+
             ' (B) item別に戻す個数 = unit数（lot→itemで紐付け）
             Dim itemAggFromUnit As New Dictionary(Of Long, Integer)()
 
@@ -902,6 +905,7 @@ Public Class shipllist
                 paramMap(pn) = unitIds(i)
             Next
 
+
             ExecuteNonQuerySafe(conn, tx,
             "UPDATE lot_unit SET status='ON_HAND' " &
             "WHERE unit_id IN (" & String.Join(",", inParams) & ")",
@@ -933,7 +937,7 @@ Public Class shipllist
         "DELETE FROM inventory_ledger WHERE ref_type='SHIPMENT' AND ref_id=@bid",
         New Dictionary(Of String, Object) From {{"@bid", batchId}}
     )
-
+        ReverseShipmentJournal(conn, tx, batchId)
         ' -------------------------
         ' 5) 最後にヘッダ削除（CASCADEで明細削除）
         ' -------------------------
@@ -999,6 +1003,91 @@ Public Class shipllist
         End Try
         Return res
     End Function
+
+
+    Private Sub ReverseShipmentJournal(
+    conn As MySqlConnection,
+    tx As MySqlTransaction,
+    batchId As Long)
+
+        Dim journalIds As New List(Of Long)
+
+        ' ① 未取消の仕訳を取得
+        Using cmd As New MySqlCommand(
+        "SELECT h.journal_id " &
+        "FROM gl_journal_header h " &
+        "WHERE h.ref_type='SHIPMENT' " &
+        "AND h.ref_id=@bid " &
+        "AND h.posted=1 " &
+        "AND h.is_reversal=0 " &
+        "AND NOT EXISTS (" &
+        "SELECT 1 FROM gl_journal_header r " &
+        "WHERE r.reversed_journal_id=h.journal_id " &
+        "AND r.is_reversal=1 AND r.posted=1) " &
+        "FOR UPDATE", conn, tx)
+
+            cmd.Parameters.AddWithValue("@bid", batchId)
+
+            Using rdr = cmd.ExecuteReader()
+                While rdr.Read()
+                    journalIds.Add(
+                    Convert.ToInt64(rdr("journal_id")))
+                End While
+            End Using
+        End Using
+
+        For Each oldJournalId As Long In journalIds
+
+            Dim newJournalId As Long
+
+            ' ② 逆仕訳ヘッダを作成
+            Using cmd As New MySqlCommand(
+            "INSERT INTO gl_journal_header " &
+            "(tran_type, tran_id, save_seq, " &
+            "journal_date, ref_type, ref_id, memo, " &
+            "posted, is_reversal, reversed_journal_id) " &
+            "SELECT tran_type, tran_id, save_seq+1, " &
+            "CURRENT_DATE(), ref_type, ref_id, " &
+            "'SHIPMENT CANCEL', 1, 1, journal_id " &
+            "FROM gl_journal_header " &
+            "WHERE journal_id=@oldId", conn, tx)
+
+                cmd.Parameters.AddWithValue(
+                "@oldId", oldJournalId)
+
+                cmd.ExecuteNonQuery()
+                newJournalId = cmd.LastInsertedId
+
+            End Using
+
+            ' ③ 借方と貸方を入れ替えて登録
+            Using cmd As New MySqlCommand(
+            "INSERT INTO gl_journal_line " &
+            "(journal_id, line_no, account_code, " &
+            "debit, credit, item_id, customer_code, " &
+            "supplier_code, dept_code) " &
+            "SELECT @newId, line_no, account_code, " &
+            "credit, debit, item_id, customer_code, " &
+            "supplier_code, dept_code " &
+            "FROM gl_journal_line " &
+            "WHERE journal_id=@oldId", conn, tx)
+
+                cmd.Parameters.AddWithValue(
+                "@newId", newJournalId)
+
+                cmd.Parameters.AddWithValue(
+                "@oldId", oldJournalId)
+
+                If cmd.ExecuteNonQuery() = 0 Then
+                    Throw New InvalidOperationException(
+                    "取消対象の仕訳明細が存在しません。")
+                End If
+
+            End Using
+
+        Next
+
+    End Sub
 
     ' =========================
     ' 安全関数

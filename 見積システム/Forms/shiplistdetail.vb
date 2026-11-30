@@ -16,7 +16,7 @@ Public Class shiplistdetail
     ' DB接続
     ' =========================
     Private ReadOnly connectionString As String =
-        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=1234;SslMode=Disabled;"
+        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=03290329;SslMode=Disabled;"
 
     ' =========================
     ' 受け取り：一覧から渡す shipment_batch_id（B案）

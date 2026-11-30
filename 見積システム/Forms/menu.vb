@@ -35,7 +35,7 @@ Partial Public Class menu
 
     ' ========= DB Connection =========
     Private ReadOnly connectionString As String =
-        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=1234;SslMode=Disabled;"
+        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=03290329;SslMode=Disabled;"
 
     ' ★重要：Designerより後で AutoScale を固定して上書きする
     Public Sub New()
@@ -687,5 +687,16 @@ Partial Public Class menu
         conv = pickedConv
         Return True
     End Function
+
+    Private Sub WorkOrderBtn_Click(
+    sender As Object,
+    e As EventArgs
+) Handles WorkOrderBtn.Click
+
+        Using frm As New frmWorkOrderList()
+            frm.ShowDialog(Me)
+        End Using
+
+    End Sub
 
 End Class

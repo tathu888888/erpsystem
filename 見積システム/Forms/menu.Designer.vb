@@ -29,6 +29,8 @@ Partial Class menu
 
         shipBtn = New Button()
         shutdownBtn = New Button()
+        CustomerlistBtn = New Button()
+        WorkOrderBtn = New Button()
         SuspendLayout()
         ' 
         ' Label1
@@ -66,6 +68,15 @@ Partial Class menu
         CustomerlistBtn.TabIndex = 1
         CustomerlistBtn.Text = "顧客マスタ"
         CustomerlistBtn.UseVisualStyleBackColor = True
+
+
+        ' WorkOrderBtn
+        WorkOrderBtn.Location = New Point(249, 444)
+        WorkOrderBtn.Name = "WorkOrderBtn"
+        WorkOrderBtn.Size = New Size(257, 58)
+        WorkOrderBtn.TabIndex = 4
+        WorkOrderBtn.Text = "製造管理（Work Order）"
+        WorkOrderBtn.UseVisualStyleBackColor = True
         ' 
         ' estimateBtn
         ' 
@@ -87,6 +98,7 @@ Partial Class menu
         Controls.Add(CustomerBtn)
         Controls.Add(CustomerlistBtn)
         Controls.Add(Label1)
+        Controls.Add(WorkOrderBtn)
         Name = "menu"
         Text = "Form1"
         ResumeLayout(False)
@@ -99,4 +111,5 @@ Partial Class menu
 
     Friend WithEvents shipBtn As Button
     Friend WithEvents shutdownBtn As Button
+    Friend WithEvents WorkOrderBtn As Button
 End Class

@@ -8,7 +8,7 @@ Imports System.Linq
 Public Class Login
 
     Private ReadOnly connectionString As String =
-        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=1234;"
+        "Server=127.0.0.1;Port=3306;Database=sunstar;Uid=root;Pwd=03290329;"
 
     ' ★ここは実ファイルに合わせて修正（例）
     Private Const BG_IMAGE_PATH As String =
