@@ -208,6 +208,9 @@ Public Class frmWorkOrder
         footer.Controls.Add(btnReloadLines)
         AddPartialCompletionTestButton(footer)
 
+        AddPartialCompletionTestButton(footer)
+        AddManualIssueButton(footer)
+
         ' Loadイベント（デザイナ無しなので自前で登録）
         AddHandler Me.Load, AddressOf frmWorkOrder_Load
     End Sub
